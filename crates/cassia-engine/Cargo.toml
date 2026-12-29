@@ -1,0 +1,34 @@
+[package]
+name = "cassia-engine"
+description = "Runs Cassia rules on descriptions, live servers and recordings"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+readme.workspace = true
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+bytes.workspace = true
+cassia-core.workspace = true
+cassia-har.workspace = true
+http.workspace = true
+httparse.workspace = true
+rustls.workspace = true
+rustls-platform-verifier.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+tokio-rustls.workspace = true
+
+[dev-dependencies]
+cassia-openapi.workspace = true
+cassia-rules-cookies.workspace = true
+cassia-rules-hsts.workspace = true
+cassia-rules-rfc9110.workspace = true
+cassia-rules-openapi.workspace = true
+httpdate.workspace = true
+
+[lints]
+workspace = true

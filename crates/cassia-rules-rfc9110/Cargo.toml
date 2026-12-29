@@ -1,0 +1,18 @@
+[package]
+name = "cassia-rules-rfc9110"
+description = "Cassia rules for HTTP semantics (RFC 9110)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+readme.workspace = true
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+cassia-core.workspace = true
+http.workspace = true
+
+[lints]
+workspace = true

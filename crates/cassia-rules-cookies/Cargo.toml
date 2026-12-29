@@ -1,0 +1,19 @@
+[package]
+name = "cassia-rules-cookies"
+description = "Cassia rules for cookies (RFC 6265bis)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+readme.workspace = true
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+cassia-core.workspace = true
+http.workspace = true
+httpdate.workspace = true
+
+[lints]
+workspace = true

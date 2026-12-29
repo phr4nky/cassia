@@ -1,0 +1,24 @@
+[package]
+name = "cassia-har"
+description = "Streaming HAR reader and writer for Cassia"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+readme.workspace = true
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+base64.workspace = true
+bytes.workspace = true
+cassia-core.workspace = true
+http.workspace = true
+httpdate.workspace = true
+rayon.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,23 @@
+[package]
+name = "cassia-core"
+description = "Core of the Cassia HTTP conformance framework: exchanges, rules, runner, reports"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+readme.workspace = true
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+bytes.workspace = true
+http.workspace = true
+httpdate.workspace = true
+rayon.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+toml.workspace = true
+
+[lints]
+workspace = true

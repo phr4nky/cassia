@@ -1,0 +1,20 @@
+[package]
+name = "example-plugin"
+description = "Example of Cassia rules in a native library"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+# `cdylib` is the plugin; `rlib` lets Rust programs use the same rules.
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+cassia-core.workspace = true
+cassia-plugin.workspace = true
+http.workspace = true
+
+[lints]
+workspace = true

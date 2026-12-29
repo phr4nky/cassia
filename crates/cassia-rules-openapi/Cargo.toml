@@ -1,0 +1,23 @@
+[package]
+name = "cassia-rules-openapi"
+description = "Cassia rules that compare traffic with its OpenAPI description"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+readme.workspace = true
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+cassia-core.workspace = true
+http.workspace = true
+jsonschema.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+cassia-openapi.workspace = true
+
+[lints]
+workspace = true

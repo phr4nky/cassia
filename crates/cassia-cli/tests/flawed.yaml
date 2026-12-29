@@ -1,0 +1,52 @@
+# Each comment names the mistake below it.
+openapi: 3.1.0
+info: { title: Flawed, version: "1" }
+servers: [{ url: "https://api.example.com" }]
+paths:
+  /private:
+    get:
+      responses:
+        # No WWW-Authenticate.
+        "401": { description: who are you }
+        "200":
+          description: ok
+          headers:
+            # The tag has no quotes.
+            ETag: { schema: { type: string }, example: v1 }
+          content: { application/json: { schema: { type: object } } }
+  /orders:
+    post:
+      requestBody: { content: { application/json: { schema: { type: object } } } }
+      responses:
+        # No Location.
+        "201": { description: made }
+        # No Allow.
+        "405": { description: not like this }
+  /orders/{id}:
+    parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+    delete:
+      responses:
+        "204":
+          description: gone
+          # A 204 has no content.
+          content: { application/json: { schema: { type: object } } }
+    get:
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema: { type: object, properties: { id: { type: integer } } }
+              # The id is no integer.
+              example: { id: seven }
+  /login:
+    get:
+      responses:
+        "200":
+          description: ok
+          headers:
+            # The prefix needs Path=/ and Secure.
+            Set-Cookie: { schema: { type: string }, example: "__Host-id=secret99; HttpOnly" }
+            # max-age is missing.
+            Strict-Transport-Security: { schema: { type: string }, example: includeSubDomains }
+          content: { text/html: {} }

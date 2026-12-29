@@ -1,0 +1,33 @@
+[package]
+name = "cassia-capture"
+description = "Local reverse proxy that records HTTP traffic for Cassia"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+readme.workspace = true
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+bytes.workspace = true
+cassia-core.workspace = true
+http.workspace = true
+http-body.workspace = true
+http-body-util.workspace = true
+hyper.workspace = true
+hyper-rustls.workspace = true
+hyper-util.workspace = true
+rustls.workspace = true
+tokio.workspace = true
+
+[dev-dependencies]
+axum.workspace = true
+cassia-engine.workspace = true
+cassia-har.workspace = true
+cassia-rules-cookies.workspace = true
+cassia-rules-rfc9110.workspace = true
+
+[lints]
+workspace = true

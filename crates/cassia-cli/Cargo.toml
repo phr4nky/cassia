@@ -1,0 +1,39 @@
+[package]
+name = "cassia-cli"
+description = "Checks HTTP APIs against the HTTP RFCs and their OpenAPI description"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+readme.workspace = true
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[[bin]]
+name = "cassia"
+path = "src/main.rs"
+
+[dependencies]
+cassia-capture.workspace = true
+cassia-core.workspace = true
+cassia-engine.workspace = true
+cassia-har.workspace = true
+cassia-openapi.workspace = true
+cassia-plugin = { workspace = true, features = ["host"] }
+cassia-rules-cookies.workspace = true
+cassia-rules-hsts.workspace = true
+cassia-rules-openapi.workspace = true
+cassia-rules-rfc9110.workspace = true
+clap.workspace = true
+http.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+
+[dev-dependencies]
+axum.workspace = true
+shop = { path = "../../examples/shop" }
+tempfile.workspace = true
+
+[lints]
+workspace = true

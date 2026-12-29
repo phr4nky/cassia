@@ -1,0 +1,22 @@
+[package]
+name = "hostile-plugin"
+description = "A plugin that tries to break out of the sandbox"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+cassia-core.workspace = true
+cassia-plugin.workspace = true
+http.workspace = true
+
+[target.'cfg(unix)'.dependencies]
+libc.workspace = true
+
+[lints]
+workspace = true

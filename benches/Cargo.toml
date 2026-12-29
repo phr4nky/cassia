@@ -1,0 +1,35 @@
+[package]
+name = "cassia-benches"
+description = "Generated input and benchmarks for Cassia"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+serde_json.workspace = true
+
+[dev-dependencies]
+cassia-core.workspace = true
+cassia-engine.workspace = true
+cassia-har.workspace = true
+cassia-openapi.workspace = true
+cassia-plugin = { workspace = true, features = ["host"] }
+cassia-rules-cookies.workspace = true
+cassia-rules-hsts.workspace = true
+cassia-rules-openapi.workspace = true
+cassia-rules-rfc9110.workspace = true
+criterion.workspace = true
+example-plugin = { path = "../examples/plugin" }
+
+[[bench]]
+name = "modes"
+harness = false
+
+[[bench]]
+name = "plugin"
+harness = false
+
+[lints]
+workspace = true

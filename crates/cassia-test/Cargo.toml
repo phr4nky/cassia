@@ -1,0 +1,49 @@
+[package]
+name = "cassia-test"
+description = "HTTP conformance tests for axum, tower and Phurax applications, inside cargo test"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+readme.workspace = true
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[features]
+default = ["axum"]
+## Test an `axum::Router`.
+axum = ["dep:axum"]
+## Test a `phurax_http::Router`.
+phurax = ["dep:phurax-http"]
+
+[dependencies]
+axum = { workspace = true, optional = true }
+bytes.workspace = true
+cassia-core.workspace = true
+cassia-engine.workspace = true
+cassia-openapi.workspace = true
+cassia-rules-cookies.workspace = true
+cassia-rules-hsts.workspace = true
+cassia-rules-openapi.workspace = true
+cassia-rules-rfc9110.workspace = true
+http.workspace = true
+http-body.workspace = true
+http-body-util.workspace = true
+hyper.workspace = true
+hyper-util.workspace = true
+phurax-http = { workspace = true, optional = true }
+tokio.workspace = true
+tower-service.workspace = true
+
+[dev-dependencies]
+axum.workspace = true
+phurax-http.workspace = true
+serde_json.workspace = true
+tower.workspace = true
+
+[package.metadata.docs.rs]
+all-features = true
+
+[lints]
+workspace = true
