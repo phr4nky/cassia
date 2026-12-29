@@ -115,7 +115,7 @@ impl Plugin {
         let copy =
             real.join(Path::new("plugin").with_extension(library.extension().unwrap_or_default()));
         fs::write(&copy, content).map_err(|e| fail(e.to_string()))?;
-        let worker = Worker::start(&copy, folder, limits, program).map_err(&fail)?;
+        let worker = Worker::start(&copy, folder, limits, program).map_err(fail)?;
         let (mut worker, described) = worker;
         let metas: Vec<RuleMeta> = serde_json::from_slice(&described).map_err(|e| {
             worker.process.kill();

@@ -28,6 +28,8 @@ jobs:
       - run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
       # Includes the coverage lists of the RFCs and the hostile plugins.
       - run: cargo test --workspace --all-features --locked
+        # A new Rust version can bring new lints; the tests run anyway.
+        if: ${{ !cancelled() }}
       - run: cargo bench --workspace --no-run --locked
 
   oldest-rust:
