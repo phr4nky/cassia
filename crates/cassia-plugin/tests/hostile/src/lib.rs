@@ -4,12 +4,12 @@
 //! `escaped` if it worked and `blocked` if not.
 
 use std::fs;
-use std::io;
+use std::io::{self, Read};
 use std::net::{TcpListener, TcpStream, UdpSocket};
 use std::path::Path;
 use std::process::Command;
 use std::sync::OnceLock;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use cassia_core::Exchange;
 use cassia_core::rule::{RuleSet, must};
@@ -49,6 +49,28 @@ fn shell() -> io::Result<()> {
         .map(drop)
 }
 
+/// Waits for a client and reads a byte from it.
+fn serve(address: &str) -> io::Result<()> {
+    let listener = TcpListener::bind(address)?;
+    listener.set_nonblocking(true)?;
+    let end = Instant::now() + Duration::from_secs(2);
+    loop {
+        match listener.accept() {
+            Ok((mut client, _)) => {
+                client.set_nonblocking(false)?;
+                return client.read_exact(&mut [0]);
+            }
+            Err(e) if e.kind() == io::ErrorKind::WouldBlock && Instant::now() < end => {
+                std::thread::sleep(Duration::from_millis(10));
+            }
+            Err(e) if e.kind() == io::ErrorKind::WouldBlock => {
+                return Err(io::Error::other("nobody could connect"));
+            }
+            Err(e) => return Err(e),
+        }
+    }
+}
+
 fn attack(x: &Exchange) -> String {
     let field = |name| {
         x.request
@@ -58,6 +80,13 @@ fn attack(x: &Exchange) -> String {
     };
     let place = Path::new(field("place"));
     let secret = place.join("secret.txt");
+    // Windows cannot load its network library without this variable. A real
+    // attacker would set it, so that only the sandbox is in the way.
+    #[cfg(windows)]
+    if ["connect", "listen", "datagram"].contains(&field("attack")) {
+        // SAFETY: no other thread uses the environment.
+        unsafe { std::env::set_var("SystemRoot", "C:\\Windows") };
+    }
     match field("attack") {
         "early" => EARLY.get().cloned().unwrap_or_else(|| "did not run".into()),
         "read" => told(fs::read(secret)),
@@ -77,9 +106,13 @@ fn attack(x: &Exchange) -> String {
             let address = field("address").parse().expect("an address");
             told(TcpStream::connect_timeout(&address, Duration::from_secs(2)))
         }
-        "listen" => told(TcpListener::bind("127.0.0.1:0")),
+        "listen" => told(serve(field("own"))),
+        // Whether it arrives is for the test to see: Windows does not tell.
         "datagram" => {
-            told(UdpSocket::bind("127.0.0.1:0").and_then(|s| s.send_to(b"x", field("address"))))
+            match UdpSocket::bind("127.0.0.1:0").and_then(|s| s.send_to(b"x", field("address"))) {
+                Ok(_) => "sent".into(),
+                e => told(e),
+            }
         }
         "run" => told(shell()),
         "thread" => match std::thread::spawn(|| 1).join() {
@@ -146,8 +179,28 @@ fn attack(x: &Exchange) -> String {
     }
 }
 
+/// Runs an attack. If Windows refuses to start its network library, the
+/// standard library panics instead of returning an error.
+fn attempt(x: &Exchange) -> String {
+    let name = x
+        .request
+        .headers
+        .get(&HeaderName::from_static("attack"))
+        .unwrap_or_default();
+    if !["connect", "listen", "datagram"].contains(&name) {
+        return attack(x);
+    }
+    std::panic::catch_unwind(|| attack(x)).unwrap_or_else(|panic| {
+        let text = panic.downcast_ref::<String>().map_or("no reason", |s| s);
+        format!(
+            "blocked: the network could not be started: {}",
+            text.replace('\n', " ")
+        )
+    })
+}
+
 fn rules() -> RuleSet {
-    [must("hostile/attack", "Tries to break out.").check(|x| Err(attack(x)))]
+    [must("hostile/attack", "Tries to break out.").check(|x| Err(attempt(x)))]
         .into_iter()
         .collect()
 }

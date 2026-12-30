@@ -11,10 +11,10 @@ use cassia_core::rule::{RuleDef, RuleSet, must, should};
 ///
 /// Each line is `section#number<TAB>reason`; numbers count the requirement
 /// keywords within a section.
-pub const COVERAGE: &str = include_str!("../coverage.txt");
+pub const COVERAGE: &str = include_str!("../coverage.tsv");
 
 /// Every requirement keyword of the RFC as `section#number<TAB>keyword`.
-pub const REQUIREMENTS: &str = include_str!("../requirements.txt");
+pub const REQUIREMENTS: &str = include_str!("../requirements.tsv");
 
 /// All rules of this set.
 pub fn rules() -> RuleSet {

@@ -34,7 +34,7 @@ Each plugin runs in a process of its own. That process gives up its rights befor
 
 | | macOS | Linux | Windows |
 |---|---|---|---|
-| Files, network, programs | Seatbelt | Landlock and seccomp | AppContainer without capabilities |
+| Files, network, programs | Seatbelt | Landlock and seccomp | AppContainer without capabilities and without the rights all apps share |
 | Memory | watched from outside | address space limit | job object |
 | Time | watched from outside | watched from outside | watched from outside |
 
@@ -49,5 +49,5 @@ Each plugin runs in a process of its own. That process gives up its rights befor
 - A bug in the operating system could let a plugin out.
 - Apple marks the interface to Seatbelt as deprecated. It still works.
 - On Linux a plugin can find out whether a file exists, but not read it.
-- On Windows a container can read files that are open to all apps, such as parts of the Windows folder, and has a small private folder. Cassia removes that folder after the run.
+- On Windows a container has a small private folder, which Cassia removes after the run. It can read the parts of the system that Windows opens to every container.
 - A plugin sees the traffic you check, apart from masked credentials. It decides what its findings say, so a bad plugin can put wrong statements into a report.
