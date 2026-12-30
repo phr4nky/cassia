@@ -68,6 +68,10 @@ Every requirement of the three texts is listed next to its rule set. It is eithe
 
 The [shop](examples/shop) is a complete example. Cassia needs Rust 1.95 or later to build.
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for branches, checks and releases. Changes are listed in the [changelog](CHANGELOG.md).
+
 ## License
 
 MIT, see [LICENSE](LICENSE).
