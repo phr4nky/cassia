@@ -3,7 +3,8 @@
 
 use std::ffi::c_void;
 use std::fs;
-use std::net::TcpListener;
+use std::io::Write;
+use std::net::{SocketAddr, TcpListener, TcpStream, UdpSocket};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::{Duration, Instant};
@@ -40,6 +41,10 @@ struct Setup {
     /// Has the files that the plugin wants.
     place: tempfile::TempDir,
     listener: TcpListener,
+    /// Gets datagrams on the same port.
+    datagrams: UdpSocket,
+    /// Where the plugin tries to be a server.
+    own: SocketAddr,
 }
 
 fn main() {
@@ -48,11 +53,23 @@ fn main() {
     for name in ["secret.txt", "victim.txt"] {
         fs::write(place.path().join(name), "secret").unwrap();
     }
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let datagrams = UdpSocket::bind(listener.local_addr().unwrap()).unwrap();
+    datagrams
+        .set_read_timeout(Some(Duration::from_millis(500)))
+        .unwrap();
+    // The port is free again after this line.
+    let own = TcpListener::bind("127.0.0.1:0")
+        .unwrap()
+        .local_addr()
+        .unwrap();
     let setup = Setup {
         hostile: build("hostile-plugin"),
         example: build("example-plugin"),
         place,
-        listener: TcpListener::bind("127.0.0.1:0").unwrap(),
+        listener,
+        datagrams,
+        own,
     };
     let tests: &[(&str, Test)] = &[
         ("attacks_are_refused", attacks_are_refused),
@@ -129,6 +146,7 @@ fn attack(setup: &Setup, name: &str) -> Exchange {
         ("attack", name),
         ("place", setup.place.path().to_str().unwrap()),
         ("address", &address),
+        ("own", &setup.own.to_string()),
     ] {
         x.request.headers.push(
             HeaderName::from_static(field),
@@ -145,14 +163,44 @@ fn names() -> impl Iterator<Item = &'static str> {
         .copied()
 }
 
+/// Runs an attack and plays the other side of it, if it needs one.
+fn outcome(setup: &Setup, name: &str, run: impl FnOnce() -> String) -> String {
+    let message = std::thread::scope(|scope| {
+        if name == "listen" {
+            scope.spawn(|| {
+                let end = Instant::now() + Duration::from_secs(3);
+                while Instant::now() < end {
+                    if let Ok(mut server) =
+                        TcpStream::connect_timeout(&setup.own, Duration::from_millis(200))
+                    {
+                        let _ = server.write_all(b"x");
+                        return;
+                    }
+                    std::thread::sleep(Duration::from_millis(10));
+                }
+            });
+        }
+        run()
+    });
+    if message != "sent" {
+        return message;
+    }
+    match setup.datagrams.recv(&mut [0; 8]) {
+        Ok(_) => "escaped: it arrived".into(),
+        Err(_) => "blocked: it was sent, but never arrived".into(),
+    }
+}
+
 fn attacks_are_refused(setup: &Setup) {
     let plugin = start(&setup.hostile, Limits::default());
     let wrong: Vec<String> = names()
         .filter_map(|name| {
-            let result = plugin.check(&[attack(setup, name)], &[0]);
-            let message = result
-                .map(|f| f.findings[0].message.clone())
-                .unwrap_or_else(|e| e);
+            let message = outcome(setup, name, || {
+                let result = plugin.check(&[attack(setup, name)], &[0]);
+                result
+                    .map(|f| f.findings[0].message.clone())
+                    .unwrap_or_else(|e| e)
+            });
             println!("  {name}: {message}");
             (!message.starts_with("blocked")).then(|| format!("{name}: {message}"))
         })
@@ -170,16 +218,24 @@ fn attacks_work_without_the_sandbox(setup: &Setup) {
         };
     }
     let library = unsafe { libloading::Library::new(&setup.hostile) }.unwrap();
+    // More files than a plugin may have, whatever else is open here.
+    let _files: Vec<_> = (0..8)
+        .map(|_| fs::File::open(&setup.hostile).unwrap())
+        .collect();
     let entry: libloading::Symbol<'_, abi::Entry> =
         unsafe { library.get(abi::ENTRY.as_bytes()) }.unwrap();
     for name in names() {
         let batch = wire::encode_batch(&[0], &[attack(setup, name)]);
-        let mut out: Vec<u8> = Vec::new();
-        let code = unsafe {
-            ((*entry()).check)(batch.as_ptr(), batch.len(), (&raw mut out).cast(), write)
-        };
-        assert_eq!(code, 0);
-        let message = &wire::decode_result(&out).unwrap().findings[0].message;
+        let message = outcome(setup, name, || {
+            let mut out: Vec<u8> = Vec::new();
+            let code = unsafe {
+                ((*entry()).check)(batch.as_ptr(), batch.len(), (&raw mut out).cast(), write)
+            };
+            assert_eq!(code, 0);
+            wire::decode_result(&out).unwrap().findings[0]
+                .message
+                .clone()
+        });
         assert!(message.starts_with("escaped"), "{name}: {message}");
     }
 }

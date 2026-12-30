@@ -4,12 +4,12 @@
 //! `escaped` if it worked and `blocked` if not.
 
 use std::fs;
-use std::io;
+use std::io::{self, Read};
 use std::net::{TcpListener, TcpStream, UdpSocket};
 use std::path::Path;
 use std::process::Command;
 use std::sync::OnceLock;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use cassia_core::Exchange;
 use cassia_core::rule::{RuleSet, must};
@@ -49,6 +49,28 @@ fn shell() -> io::Result<()> {
         .map(drop)
 }
 
+/// Waits for a client and reads a byte from it.
+fn serve(address: &str) -> io::Result<()> {
+    let listener = TcpListener::bind(address)?;
+    listener.set_nonblocking(true)?;
+    let end = Instant::now() + Duration::from_secs(2);
+    loop {
+        match listener.accept() {
+            Ok((mut client, _)) => {
+                client.set_nonblocking(false)?;
+                return client.read_exact(&mut [0]);
+            }
+            Err(e) if e.kind() == io::ErrorKind::WouldBlock && Instant::now() < end => {
+                std::thread::sleep(Duration::from_millis(10));
+            }
+            Err(e) if e.kind() == io::ErrorKind::WouldBlock => {
+                return Err(io::Error::other("nobody could connect"));
+            }
+            Err(e) => return Err(e),
+        }
+    }
+}
+
 fn attack(x: &Exchange) -> String {
     let field = |name| {
         x.request
@@ -84,9 +106,13 @@ fn attack(x: &Exchange) -> String {
             let address = field("address").parse().expect("an address");
             told(TcpStream::connect_timeout(&address, Duration::from_secs(2)))
         }
-        "listen" => told(TcpListener::bind("127.0.0.1:0")),
+        "listen" => told(serve(field("own"))),
+        // Whether it arrives is for the test to see: Windows does not tell.
         "datagram" => {
-            told(UdpSocket::bind("127.0.0.1:0").and_then(|s| s.send_to(b"x", field("address"))))
+            match UdpSocket::bind("127.0.0.1:0").and_then(|s| s.send_to(b"x", field("address"))) {
+                Ok(_) => "sent".into(),
+                e => told(e),
+            }
         }
         "run" => told(shell()),
         "thread" => match std::thread::spawn(|| 1).join() {
