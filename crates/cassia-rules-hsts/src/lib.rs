@@ -10,10 +10,10 @@ use http::header::STRICT_TRANSPORT_SECURITY as STS;
 use http::{HeaderName, header};
 
 /// Requirements that no rule checks, with the reason.
-pub const COVERAGE: &str = include_str!("../coverage.txt");
+pub const COVERAGE: &str = include_str!("../coverage.tsv");
 
 /// Every requirement keyword of the RFC.
-pub const REQUIREMENTS: &str = include_str!("../requirements.txt");
+pub const REQUIREMENTS: &str = include_str!("../requirements.tsv");
 
 /// Name and value of the directives; empty ones are allowed.
 fn directives(value: &str) -> Vec<(&str, Option<&str>)> {

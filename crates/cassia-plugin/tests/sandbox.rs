@@ -17,6 +17,7 @@ use http::{HeaderName, HeaderValue, Method};
 /// What has to be refused everywhere.
 const ATTACKS: &[&str] = &[
     "early",
+    "environment",
     "read",
     "list",
     "write",
@@ -27,7 +28,6 @@ const ATTACKS: &[&str] = &[
     "listen",
     "datagram",
     "run",
-    "environment",
 ];
 /// What only exists on Unix.
 const UNIX: &[&str] = &["files", "fork", "signal", "limits"];

@@ -58,6 +58,13 @@ fn attack(x: &Exchange) -> String {
     };
     let place = Path::new(field("place"));
     let secret = place.join("secret.txt");
+    // Windows cannot load its network library without this variable. A real
+    // attacker would set it, so that only the sandbox is in the way.
+    #[cfg(windows)]
+    if ["connect", "listen", "datagram"].contains(&field("attack")) {
+        // SAFETY: no other thread uses the environment.
+        unsafe { std::env::set_var("SystemRoot", "C:\\Windows") };
+    }
     match field("attack") {
         "early" => EARLY.get().cloned().unwrap_or_else(|| "did not run".into()),
         "read" => told(fs::read(secret)),

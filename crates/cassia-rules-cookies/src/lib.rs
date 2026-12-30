@@ -10,10 +10,10 @@ use cassia_core::rule::{Check, RuleDef, RuleSet, TRAFFIC, must, should};
 use http::header::{DATE, SET_COOKIE};
 
 /// Requirements that no rule checks, with the reason.
-pub const COVERAGE: &str = include_str!("../coverage.txt");
+pub const COVERAGE: &str = include_str!("../coverage.tsv");
 
 /// Every requirement keyword of the draft.
-pub const REQUIREMENTS: &str = include_str!("../requirements.txt");
+pub const REQUIREMENTS: &str = include_str!("../requirements.tsv");
 
 /// Browsers ignore a cookie whose name and value are longer.
 const MAX_PAIR: usize = 4096;
