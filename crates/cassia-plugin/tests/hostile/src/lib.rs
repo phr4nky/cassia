@@ -179,8 +179,28 @@ fn attack(x: &Exchange) -> String {
     }
 }
 
+/// Runs an attack. If Windows refuses to start its network library, the
+/// standard library panics instead of returning an error.
+fn attempt(x: &Exchange) -> String {
+    let name = x
+        .request
+        .headers
+        .get(&HeaderName::from_static("attack"))
+        .unwrap_or_default();
+    if !["connect", "listen", "datagram"].contains(&name) {
+        return attack(x);
+    }
+    std::panic::catch_unwind(|| attack(x)).unwrap_or_else(|panic| {
+        let text = panic.downcast_ref::<String>().map_or("no reason", |s| s);
+        format!(
+            "blocked: the network could not be started: {}",
+            text.replace('\n', " ")
+        )
+    })
+}
+
 fn rules() -> RuleSet {
-    [must("hostile/attack", "Tries to break out.").check(|x| Err(attack(x)))]
+    [must("hostile/attack", "Tries to break out.").check(|x| Err(attempt(x)))]
         .into_iter()
         .collect()
 }
